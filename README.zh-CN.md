@@ -1,3 +1,7 @@
+> **Superseded by [Roam Suite: Graph Doctor](https://github.com/dragonforce2010/roam-suite-graph-doctor)** — a health score and preview-and-undo fixes. This v0.1 extension is no longer developed.
+>
+> **已由 [Roam Suite: Graph Doctor](https://github.com/dragonforce2010/roam-suite-graph-doctor) 取代**，本 v0.1 扩展不再维护。
+
 # Roam Suite: Graph Health
 
 **[Roam Research](https://roamresearch.com) 图谱的只读体检：找出失效的块引用、指向已不存在页面的链接，以及仍被引用的空页面。移植自一个 Logseq 插件。**

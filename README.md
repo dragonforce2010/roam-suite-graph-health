@@ -1,3 +1,7 @@
+> **Superseded by [Roam Suite: Graph Doctor](https://github.com/dragonforce2010/roam-suite-graph-doctor)** — a health score and preview-and-undo fixes. This v0.1 extension is no longer developed.
+>
+> **已由 [Roam Suite: Graph Doctor](https://github.com/dragonforce2010/roam-suite-graph-doctor) 取代**，本 v0.1 扩展不再维护。
+
 # Roam Suite: Graph Health
 
 **A read-only check-up for your [Roam Research](https://roamresearch.com) graph: broken block references, links to pages that no longer exist, and empty pages that other notes still point to. Ported from a Logseq plugin.**
