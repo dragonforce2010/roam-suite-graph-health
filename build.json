@@ -2,10 +2,10 @@
   "name": "Roam Suite: graph-health",
   "version": "0.1.0",
   "main": "extension.js",
-  "sourceCommit": "ca4cf7d8870a91d786026c009efaa778cc8586d3",
+  "sourceCommit": "85854a62e4095ef5880da8ac2e1f2e82b1b2c5fa",
   "dirty": false,
-  "sha256": "6346f4cd5d4fea285375e8b8283210d22e1614897e4d6b0c56c4561591ab7e8d",
-  "bytes": 32198,
+  "sha256": "24c431b1e748896b37ac9ee334f4d9f846f7f08a4083b9b7c8c721851590f75e",
+  "bytes": 32403,
   "inputs": [
     "packages/core/src/index.ts",
     "packages/core/src/roam.ts",

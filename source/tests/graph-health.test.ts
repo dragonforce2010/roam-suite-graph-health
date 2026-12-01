@@ -53,3 +53,11 @@ test('built-in Roam pages are ignored and attribute usage counts as an inbound l
   assert.ok(!report.findings.some(f => f.title === 'scheduled' && f.kind === 'orphan-candidate'));
   assert.ok(!report.findings.some(f => f.title === 'scheduled'), 'attribute pages are normally empty and are not findings');
 });
+
+// (seen in Roam) every #tag page (no content by design) was reported as an "empty referenced page", burying real findings.
+test('pages used only as #tags are labels, not empty referenced pages', () => {
+  const report = analyzeGraph(
+    [{ uid: 'page00001', title: 'Notes' }, { uid: 'page00002', title: 'feedback' }, { uid: 'page00003', title: 'Retro Ideas' }, { uid: 'page00004', title: 'mixed' }],
+    [{ uid: 'block0001', text: 'Dark mode #feedback, see [[Retro Ideas]] and #mixed', pageUid: 'page00001' }, { uid: 'block0002', text: 'also [[mixed]]', pageUid: 'page00001' }]);
+  assert.deepEqual(report.findings.filter(item => item.kind === 'empty-referenced-page').map(item => item.title).sort(), ['Retro Ideas', 'mixed']);
+});

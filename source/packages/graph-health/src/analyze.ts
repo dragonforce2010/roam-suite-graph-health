@@ -24,6 +24,8 @@ function* analyzeSteps(pages: GraphPage[], blocks: GraphBlock[], options: Health
   const blockPage = new Map(blocks.filter(block => block.pageUid).map(block => [block.uid, block.pageUid!]));
   const ignored = new Set(pages.filter(page => BUILTIN_PAGES.has(page.title) || excluded(page.title, options.exclusions) || options.ignoreJournals && isJournal(page.title)).map(page => page.uid));
   const attributePages = new Set<string>();
+  // Pages reached by a [[link]], attribute or block ref; a page reached only by #tag is a label and may stay empty.
+  const linkedBeyondTags = new Set<string>();
   const content = new Set<string>(), inbound = new Map<string, Set<string>>(), outbound = new Map<string, Set<string>>();
   const findings: HealthFinding[] = [];
   const namespaceParents = new Set(pages.flatMap(page => { const parts = page.title.split('/'); return parts.slice(1).map((_, index) => parts.slice(0, index + 1).join('/')); }));
@@ -48,13 +50,14 @@ function* analyzeSteps(pages: GraphPage[], blocks: GraphBlock[], options: Health
           // A block reference also connects its owning page, without interpreting its text as a new link.
           const targetBlock = blockPage.get(ref.value);
           if (page && targetBlock && page.uid !== targetBlock) {
-            add(inbound, targetBlock, block.uid); add(outbound, page.uid, targetBlock);
+            add(inbound, targetBlock, block.uid); add(outbound, page.uid, targetBlock); linkedBeyondTags.add(targetBlock);
           }
         } else {
           const target = byTitle.get(ref.value);
           if (!target) { if(reportSource) findings.push({ kind: 'missing-page-reference', uid: block.uid, title: block.text, sourceUid: block.uid, sourcePage: page?.title ?? block.pageTitle, target: ref.value, references: 1 }); }
           else if (target.uid !== page?.uid) {
             add(inbound, target.uid, block.uid);
+            if (ref.kind !== 'tag') linkedBeyondTags.add(target.uid);
             if (page) add(outbound, page.uid, target.uid);
           }
         }
@@ -66,7 +69,7 @@ function* analyzeSteps(pages: GraphPage[], blocks: GraphBlock[], options: Health
     const page = pages[i];
     if (!ignored.has(page.uid)) {
       const count = inbound.get(page.uid)?.size ?? 0;
-      if (count && !content.has(page.uid) && !attributePages.has(page.uid)) findings.push({ kind: 'empty-referenced-page', uid: page.uid, title: page.title, references: count });
+      if (count && linkedBeyondTags.has(page.uid) && !content.has(page.uid) && !attributePages.has(page.uid)) findings.push({ kind: 'empty-referenced-page', uid: page.uid, title: page.title, references: count });
       if (options.includeOrphans && !count && !(outbound.get(page.uid)?.size) && !namespaceParents.has(page.title)) findings.push({ kind: 'orphan-candidate', uid: page.uid, title: page.title, references: 0 });
     }
     if (i % 400 === 0) yield Math.round((blocks.length + i) / Math.max(1, blocks.length + pages.length) * 100);
